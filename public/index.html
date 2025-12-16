@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Простой чат</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        #messages { border: 1px solid #ccc; padding: 10px; height: 200px; overflow-y: scroll; }
+        #input { width: 70%; }
+        #send { width: 20%; }
+    </style>
+</head>
+<body>
+    <h1>Mega chat</h1>
+    <div id="messages"></div>
+    <input id="input" type="text" placeholder="Enter your merssage">
+    <button id="send">Send</button>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        const messagesDiv = document.getElementById('messages');
+        const input = document.getElementById('input');
+        const sendBtn = document.getElementById('send');
+
+        sendBtn.addEventListener('click', () => {
+            const msg = input.value;
+            if(msg.trim() === '') return;
+
+            socket.emit('chatMessage', msg);
+            input.value = '';
+        });
+
+        socket.on('messageReceived', (msg) => {
+            const p = document.createElement('p');
+            p.textContent = msg;
+            messagesDiv.appendChild(p);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+    </script>
+</body>
+</html>
